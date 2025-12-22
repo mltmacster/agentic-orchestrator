@@ -14,10 +14,43 @@ type IconSymbolName = keyof typeof MAPPING;
  * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
  */
 const MAPPING = {
+  // Tab bar icons
   "house.fill": "home",
+  "cpu": "memory",
+  "person.3.fill": "groups",
+  "folder.fill": "folder",
+  "chart.bar.fill": "bar-chart",
+  "gearshape.fill": "settings",
+  
+  // Action icons
+  "plus": "add",
+  "plus.circle.fill": "add-circle",
+  "bell.fill": "notifications",
+  "magnifyingglass": "search",
+  "slider.horizontal.3": "tune",
+  "trash.fill": "delete",
+  "pencil": "edit",
+  "xmark": "close",
+  "checkmark": "check",
+  
+  // Navigation icons
+  "chevron.right": "chevron-right",
+  "chevron.left": "chevron-left",
+  "chevron.down": "expand-more",
+  "chevron.up": "expand-less",
+  
+  // Status icons
+  "exclamationmark.triangle.fill": "warning",
+  "checkmark.circle.fill": "check-circle",
+  "xmark.circle.fill": "cancel",
+  "info.circle.fill": "info",
+  
+  // Other
   "paperplane.fill": "send",
   "chevron.left.forwardslash.chevron.right": "code",
-  "chevron.right": "chevron-right",
+  "link": "link",
+  "cloud.fill": "cloud",
+  "calendar": "event",
 } as IconMapping;
 
 /**
