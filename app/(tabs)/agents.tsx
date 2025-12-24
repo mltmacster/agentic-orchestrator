@@ -14,9 +14,12 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { SwipeableItem } from "@/components/ui/swipeable-item";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { storage } from "@/lib/storage";
+import { haptics } from "@/lib/haptics";
 import { Agent, AgentType } from "@/types";
+import { Alert } from "react-native";
 
 export default function AgentsScreen() {
   const insets = useSafeAreaInsets();
@@ -68,6 +71,29 @@ export default function AgentsScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
+  };
+
+  const handleDeleteAgent = (agent: Agent) => {
+    Alert.alert(
+      "Delete Agent",
+      `Are you sure you want to delete ${agent.name}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await storage.deleteAgent(agent.id);
+            await loadData();
+            haptics.success();
+          },
+        },
+      ]
+    );
+  };
+
+  const handleEditAgent = (agent: Agent) => {
+    router.push(`/agent/${agent.id}`);
   };
 
   const getAgentTypeIcon = (type: AgentType): string => {
@@ -154,15 +180,19 @@ export default function AgentsScreen() {
           </ThemedView>
         ) : (
           filteredAgents.map((agent) => (
-            <Pressable
+            <SwipeableItem
               key={agent.id}
-              onPress={() => router.push(`/agent/${agent.id}` as any)}
-              style={({ pressed }) => [
-                styles.agentCard,
-                { backgroundColor: cardBg },
-                pressed && styles.pressed,
-              ]}
+              onDelete={() => handleDeleteAgent(agent)}
+              onEdit={() => handleEditAgent(agent)}
             >
+              <Pressable
+                onPress={() => router.push(`/agent/${agent.id}` as any)}
+                style={({ pressed }) => [
+                  styles.agentCard,
+                  { backgroundColor: cardBg },
+                  pressed && styles.pressed,
+                ]}
+              >
               <View style={styles.agentHeader}>
                 <View style={styles.agentTitleRow}>
                   <ThemedText style={styles.agentIcon}>{getAgentTypeIcon(agent.type)}</ThemedText>
@@ -212,7 +242,8 @@ export default function AgentsScreen() {
                 </ThemedText>
                 <IconSymbol name="chevron.right" size={20} color={textSecondary} />
               </View>
-            </Pressable>
+              </Pressable>
+            </SwipeableItem>
           ))
         )}
       </ScrollView>

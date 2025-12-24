@@ -89,4 +89,140 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+/**
+ * Agent queries
+ */
+export async function getUserAgents(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { agents } = await import("../drizzle/schema");
+  return db.select().from(agents).where(eq(agents.userId, userId));
+}
+
+export async function getAgentById(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { agents } = await import("../drizzle/schema");
+  const result = await db.select().from(agents).where(eq(agents.id, id));
+  return result[0] || null;
+}
+
+export async function createAgent(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { agents } = await import("../drizzle/schema");
+  await db.insert(agents).values(data);
+  return data.id;
+}
+
+export async function updateAgent(id: string, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { agents } = await import("../drizzle/schema");
+  await db.update(agents).set(data).where(eq(agents.id, id));
+}
+
+export async function deleteAgent(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { agents } = await import("../drizzle/schema");
+  await db.delete(agents).where(eq(agents.id, id));
+}
+
+/**
+ * Team queries
+ */
+export async function getUserTeams(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { teams } = await import("../drizzle/schema");
+  return db.select().from(teams).where(eq(teams.userId, userId));
+}
+
+export async function getTeamById(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { teams } = await import("../drizzle/schema");
+  const result = await db.select().from(teams).where(eq(teams.id, id));
+  return result[0] || null;
+}
+
+export async function createTeam(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { teams } = await import("../drizzle/schema");
+  await db.insert(teams).values(data);
+  return data.id;
+}
+
+export async function updateTeam(id: string, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { teams } = await import("../drizzle/schema");
+  await db.update(teams).set(data).where(eq(teams.id, id));
+}
+
+export async function deleteTeam(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { teams } = await import("../drizzle/schema");
+  await db.delete(teams).where(eq(teams.id, id));
+}
+
+/**
+ * Project queries
+ */
+export async function getUserProjects(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { projects } = await import("../drizzle/schema");
+  return db.select().from(projects).where(eq(projects.userId, userId));
+}
+
+export async function getProjectById(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { projects } = await import("../drizzle/schema");
+  const result = await db.select().from(projects).where(eq(projects.id, id));
+  return result[0] || null;
+}
+
+export async function createProject(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { projects } = await import("../drizzle/schema");
+  await db.insert(projects).values(data);
+  return data.id;
+}
+
+export async function updateProject(id: string, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { projects } = await import("../drizzle/schema");
+  await db.update(projects).set(data).where(eq(projects.id, id));
+}
+
+export async function deleteProject(id: string, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { projects } = await import("../drizzle/schema");
+  await db.delete(projects).where(eq(projects.id, id));
+}
+
+/**
+ * Activity queries
+ */
+export async function getUserActivities(userId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const { activities } = await import("../drizzle/schema");
+  return db.select().from(activities).where(eq(activities.userId, userId)).limit(limit);
+}
+
+export async function createActivity(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { activities } = await import("../drizzle/schema");
+  await db.insert(activities).values(data);
+  return data.id;
+}

@@ -40,13 +40,22 @@ Agentic Orchestrator is a comprehensive mobile platform designed to manage and c
 
 ## Technology Stack
 
+### Frontend
 - **Framework**: React Native with Expo SDK 54
 - **Language**: TypeScript 5.9
 - **Navigation**: Expo Router 6
 - **UI**: Custom components with iOS Human Interface Guidelines
 - **Animations**: react-native-reanimated 4.x
-- **Storage**: AsyncStorage for local data persistence
-- **State Management**: React hooks and context
+- **Gestures**: react-native-gesture-handler for swipe actions
+- **Storage**: AsyncStorage for local + MySQL for cloud sync
+- **State Management**: React hooks with tRPC client
+
+### Backend
+- **API**: tRPC for type-safe endpoints
+- **Database**: MySQL with Drizzle ORM
+- **Authentication**: Manus OAuth
+- **File System**: expo-file-system for data export
+- **Sharing**: expo-sharing for file distribution
 
 ## Design Philosophy
 
@@ -147,11 +156,15 @@ types/
 - Modal navigation for create flows
 - Stack navigation for detail screens
 
+### ✅ Recently Added
+- **Backend Integration**: Full tRPC API with MySQL database
+- **Cross-Device Sync**: Real-time data synchronization
+- **Export & Reporting**: CSV export for all data types
+- **Swipe Actions**: Swipe-to-delete and swipe-to-edit on lists
+- **Haptic Feedback**: Premium tactile feedback throughout
+
 ### 🚧 Future Enhancements
-- Real-time backend data synchronization
 - Push notifications for critical events
-- Export analytics data (CSV/PDF)
-- Swipe actions on list items for quick delete/edit
 - Advanced search across all entities
 - Agent configuration interface for fine-tuning
 - Team collaboration features (chat, file sharing)

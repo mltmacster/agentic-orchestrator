@@ -14,7 +14,10 @@ import { ThemedView } from "@/components/themed-view";
 import { MetricCard } from "@/components/ui/metric-card";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { storage } from "@/lib/storage";
-import { Agent, Project, Metric } from "@/types";
+import { exportUtils } from "@/lib/export";
+import { haptics } from "@/lib/haptics";
+import { Agent, Project, Metric, Team } from "@/types";
+import { Alert } from "react-native";
 
 const { width } = Dimensions.get("window");
 
@@ -22,6 +25,7 @@ export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -32,12 +36,14 @@ export default function AnalyticsScreen() {
 
   const loadData = async () => {
     try {
-      const [agentsData, projectsData] = await Promise.all([
+      const [agentsData, projectsData, teamsData] = await Promise.all([
         storage.getAgents(),
         storage.getProjects(),
+        storage.getTeams(),
       ]);
       setAgents(agentsData);
       setProjects(projectsData);
+      setTeams(teamsData);
     } catch (error) {
       console.error("Failed to load analytics data:", error);
     } finally {
@@ -53,6 +59,29 @@ export default function AnalyticsScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
+  };
+
+  const handleExportAnalytics = async () => {
+    try {
+      haptics.light();
+      const csv = exportUtils.analyticsToCSV({
+        totalAgents: agents.length,
+        activeAgents: agents.filter((a) => a.status === "active").length,
+        totalTeams: teams.length,
+        totalProjects: projects.length,
+        avgSuccessRate: agents.reduce((sum, a) => sum + a.successRate, 0) / agents.length || 0,
+        avgEfficiency: teams.reduce((sum, t) => sum + t.successRate, 0) / teams.length || 0,
+        avgQualityScore: projects.reduce((sum, p) => sum + p.qualityScore, 0) / projects.length || 0,
+      });
+      await exportUtils.exportAndShare(
+        `analytics_summary_${new Date().toISOString().split("T")[0]}.csv`,
+        csv
+      );
+      haptics.success();
+    } catch (error) {
+      Alert.alert("Export Failed", "Could not export analytics data");
+      haptics.error();
+    }
   };
 
   // Calculate metrics
@@ -121,6 +150,12 @@ export default function AnalyticsScreen() {
         {/* Header */}
         <View style={styles.header}>
           <ThemedText type="title">Analytics</ThemedText>
+          <Pressable
+            onPress={handleExportAnalytics}
+            style={[styles.exportButton, { backgroundColor: tint }]}
+          >
+            <ThemedText style={styles.exportButtonText}>Export CSV</ThemedText>
+          </Pressable>
         </View>
 
         {/* Key Metrics */}
@@ -310,7 +345,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 24,
+  },
+  exportButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  exportButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+    lineHeight: 18,
   },
   metricsGrid: {
     flexDirection: "row",

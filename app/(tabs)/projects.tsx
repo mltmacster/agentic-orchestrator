@@ -14,9 +14,12 @@ import { ThemedView } from "@/components/themed-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { SwipeableItem } from "@/components/ui/swipeable-item";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { storage } from "@/lib/storage";
+import { haptics } from "@/lib/haptics";
 import { Project } from "@/types";
+import { Alert } from "react-native";
 
 export default function ProjectsScreen() {
   const insets = useSafeAreaInsets();
@@ -49,6 +52,25 @@ export default function ProjectsScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
+  };
+
+  const handleDeleteProject = (project: Project) => {
+    Alert.alert(
+      "Delete Project",
+      `Are you sure you want to delete ${project.name}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await storage.deleteProject(project.id);
+            await loadData();
+            haptics.success();
+          },
+        },
+      ]
+    );
   };
 
   const filteredProjects = filter === "all" 
@@ -133,15 +155,18 @@ export default function ProjectsScreen() {
           </ThemedView>
         ) : (
           filteredProjects.map((project) => (
-            <Pressable
+            <SwipeableItem
               key={project.id}
-              onPress={() => router.push(`/project/${project.id}` as any)}
-              style={({ pressed }) => [
-                styles.projectCard,
-                { backgroundColor: cardBg },
-                pressed && styles.pressed,
-              ]}
+              onDelete={() => handleDeleteProject(project)}
             >
+              <Pressable
+                onPress={() => router.push(`/project/${project.id}` as any)}
+                style={({ pressed }) => [
+                  styles.projectCard,
+                  { backgroundColor: cardBg },
+                  pressed && styles.pressed,
+                ]}
+              >
               <View style={styles.projectHeader}>
                 <View style={styles.projectTitleRow}>
                   <View style={styles.projectInfo}>
@@ -196,7 +221,8 @@ export default function ProjectsScreen() {
                   </ThemedText>
                 </View>
               </View>
-            </Pressable>
+              </Pressable>
+            </SwipeableItem>
           ))
         )}
       </ScrollView>

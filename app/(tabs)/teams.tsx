@@ -12,9 +12,12 @@ import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { SwipeableItem } from "@/components/ui/swipeable-item";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { storage } from "@/lib/storage";
+import { haptics } from "@/lib/haptics";
 import { Team } from "@/types";
+import { Alert } from "react-native";
 
 export default function TeamsScreen() {
   const insets = useSafeAreaInsets();
@@ -47,6 +50,25 @@ export default function TeamsScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
+  };
+
+  const handleDeleteTeam = (team: Team) => {
+    Alert.alert(
+      "Delete Team",
+      `Are you sure you want to delete ${team.name}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await storage.deleteTeam(team.id);
+            await loadData();
+            haptics.success();
+          },
+        },
+      ]
+    );
   };
 
   if (loading) {
@@ -96,15 +118,18 @@ export default function TeamsScreen() {
         ) : (
           <View style={styles.teamsGrid}>
             {teams.map((team) => (
-              <Pressable
+              <SwipeableItem
                 key={team.id}
-                onPress={() => router.push(`/team/${team.id}` as any)}
-                style={({ pressed }) => [
-                  styles.teamCard,
-                  { backgroundColor: cardBg },
-                  pressed && styles.pressed,
-                ]}
+                onDelete={() => handleDeleteTeam(team)}
               >
+                <Pressable
+                  onPress={() => router.push(`/team/${team.id}` as any)}
+                  style={({ pressed }) => [
+                    styles.teamCard,
+                    { backgroundColor: cardBg },
+                    pressed && styles.pressed,
+                  ]}
+                >
                 <View style={styles.teamHeader}>
                   <ThemedText type="defaultSemiBold" numberOfLines={1}>
                     {team.name}
@@ -163,7 +188,8 @@ export default function TeamsScreen() {
                     </ThemedText>
                   </View>
                 </View>
-              </Pressable>
+                </Pressable>
+              </SwipeableItem>
             ))}
           </View>
         )}
